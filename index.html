@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123524"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Boiler log">
+<meta name="description" content="Record daily boiler firewood, green leaf and made tea. Your records stay on this phone and work offline.">
+<title>Boiler firewood log</title>
+<style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style></head><body>
+<style>
+/* layout: header, tab bar, one column of panels; entry form beside a live reading */
+:root{--bg:#eef2ee;--card:#fff;--ink:#15221b;--muted:#586a60;--line:#d3ddd5;--accent:#1d6b45;--on:#fff;--bar:#2f8f5e;--target:#b4560f;--bad:#a32d1c;--warnbg:#fdf0dc;--head:#123524;--headink:#eaf4ee;
+--disp:"Barlow Condensed","Arial Narrow",sans-serif;--body:Barlow,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1713;--card:#17221c;--ink:#e6efe9;--muted:#9bafa3;--line:#2b3b32;--accent:#55c18a;--on:#08150e;--bar:#3fa572;--target:#e8954c;--bad:#ff9a8a;--warnbg:#3a2c14;--head:#0a2418;--headink:#e6efe9;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1713;--card:#17221c;--ink:#e6efe9;--muted:#9bafa3;--line:#2b3b32;--accent:#55c18a;--on:#08150e;--bar:#3fa572;--target:#e8954c;--bad:#ff9a8a;--warnbg:#3a2c14;--head:#0a2418;--headink:#e6efe9;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--body)}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:var(--head);color:var(--headink);padding-block:14px}
+h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:2rem;letter-spacing:.01em}h2{font-size:1.5rem}h3{font-size:1.2rem}
+header p{margin:2px 0 0;opacity:.8;font-size:.9rem}
+nav{display:flex;gap:4px;overflow-x:auto;padding-block:10px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-weight:500;white-space:nowrap}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--target);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:8px;min-width:0}
+input.big{font:700 1.9rem var(--disp);font-variant-numeric:tabular-nums}
+label{display:block;font-weight:600;font-size:.9rem}label span{font-weight:400;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.entry{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row.end{align-items:end}
+.row>.grow{flex:1 1 140px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.reading{font:700 4.5rem/1 var(--disp);font-variant-numeric:tabular-nums}
+.unit{color:var(--muted);font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{border-top:2px solid var(--line);padding-top:6px}
+.stat b{display:block;font:700 1.7rem var(--disp);font-variant-numeric:tabular-nums}
+.stat small{color:var(--muted)}
+.tag{display:inline-block;font-size:.85rem;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid currentColor}
+.good{color:var(--accent)}.low{color:var(--bad)}
+.note{background:var(--warnbg);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:.82rem;color:var(--muted);font-weight:600}
+tr.click{cursor:pointer}tr.click:hover{background:var(--bg)}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--muted);font:12px var(--body)}
+.tip{font-size:.9rem;color:var(--muted);min-height:1.4em}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-weight:600;max-width:90vw;z-index:20}
+</style>
+
+<header><div class="wrap"><h1 id="title">Boiler firewood log</h1><p id="sub">Made tea per cubic metre of firewood</p></div></header>
+<div class="wrap">
+<nav role="tablist" id="tabs"></nav>
+<div id="banner"></div>
+
+<main>
+<section id="p-entry" class="grid entry">
+ <form id="form" class="card stack" novalidate>
+  <div class="row"><button type="button" id="prev" aria-label="Previous day">&#8592;</button><input type="date" id="date" class="grow" style="flex:1;width:auto" aria-label="Date"><button type="button" id="next" aria-label="Next day">&#8594;</button><button type="button" id="today">Today</button></div>
+  <div id="status" class="tip"></div>
+  <label>Firewood used <span>(m³)</span><input class="big" id="w" inputmode="decimal" autocomplete="off"></label>
+  <details id="calc"><summary>Measure a firewood stack</summary>
+   <div class="row end" style="margin-top:8px"><label class="grow">Length (m)<input id="sl" inputmode="decimal"></label><label class="grow">Height (m)<input id="sh" inputmode="decimal"></label><label class="grow">Log length (m)<input id="sw" inputmode="decimal"></label></div>
+   <div class="row" style="margin-top:8px"><span id="vol" class="grow">0.00 m³</span><button type="button" id="addvol">Add to firewood used</button></div></details>
+  <label>Green leaf collected <span>(kg)</span><input class="big" id="gl" inputmode="decimal" autocomplete="off"></label>
+  <label>Made tea <span>(kg)</span><input class="big" id="mt" inputmode="decimal" autocomplete="off"></label>
+  <div class="row"><label class="grow">Attendant<input id="by" autocomplete="name"></label><label class="grow">Remarks <span>(optional)</span><input id="rem" placeholder="e.g. wet wood, boiler stoppage"></label></div>
+  <div id="msg" role="alert"></div>
+  <div class="row"><button class="pri grow" id="save" type="submit">Save day</button><button type="button" id="del" hidden>Delete day</button></div>
+ </form>
+ <div>
+  <div class="card" aria-live="polite"><h3>This day</h3><div class="reading" id="live">–</div><div class="unit">kg made tea per m³</div><div id="livex" style="margin-top:8px"></div></div>
+  <div class="card" id="wk"></div><div class="card" id="mo"></div>
+ </div>
+ <div class="card" style="grid-column:1/-1"><h2>Last 14 saved days</h2><p class="tip">Tap a row to open that day.</p><div id="recent"></div></div>
+</section>
+
+<section id="p-week" hidden></section>
+<section id="p-month" hidden></section>
+
+<section id="p-range" hidden>
+ <div class="card stack">
+  <h2>Period report</h2>
+  <div class="row end"><label class="grow">From month<input type="month" id="from"></label><label class="grow">To month<input type="month" id="to"></label></div>
+  <div class="row" id="presets"><button data-p="1">This month</button><button data-p="3">Last 3 months</button><button data-p="y">This year</button><button data-p="all">All records</button></div>
+  <div class="row"><button class="pri" id="xls">Download Excel</button><button id="copy">Copy summary</button></div>
+ </div>
+ <div id="report"></div>
+</section>
+
+<section id="p-kpi" hidden>
+ <div class="card stack"><h2>KTDA thermal energy targets</h2>
+  <div class="scroll"><table><thead><tr><th>Measure</th><th>Target</th></tr></thead><tbody>
+  <tr><td>Made tea per m³ of firewood (used by this app)</td><td><b>300 kg</b></td></tr>
+  <tr><td>Steam per kg of made tea, drying only</td><td>3.5 to 4 kg</td></tr>
+  <tr><td>Steam per m³ of firewood</td><td>1,800 kg</td></tr>
+  <tr><td>Steam per litre of fuel oil</td><td>14 kg</td></tr>
+  <tr><td>Steam energy per kg of made tea</td><td>18.79 MJ</td></tr>
+  <tr><td>Electrical energy per kg of made tea</td><td>1.98 MJ</td></tr>
+  <tr><td>Condensate recovery</td><td>95%</td></tr>
+  </tbody></table></div>
+  <h3>Boiler operating guide</h3>
+  <div class="scroll"><table><tbody>
+  <tr><td>Steam pressure</td><td>8 to 10 bar</td></tr>
+  <tr><td>Excess air, firewood</td><td>20 to 25%</td></tr>
+  <tr><td>Feed water temperature</td><td>about 87 °C</td></tr>
+  <tr><td>Flue gas temperature</td><td>185 to 200 °C</td></tr>
+  <tr><td>Boiler water hardness</td><td>below 1.0 ppm</td></tr>
+  </tbody></table></div>
+  <p class="tip">Source: <a href="https://energypedia.info/images/a/a7/Training_Package_I_Thermal.pdf" target="_blank" rel="noopener" style="color:var(--accent)">KTDA Tea Factories Thermal Manual, 2019</a>. Your factory may have newer targets. Boiler settings must follow your boiler's own manual and your engineer.</p></div>
+</section>
+
+<section id="p-set" hidden>
+ <form class="card stack" id="setf"><h2>Settings</h2>
+  <label>Factory name<input id="factory"></label>
+  <label>Target efficiency <span>(kg made tea per m³. Leave empty to use KTDA's 300)</span><input id="target" inputmode="decimal"></label>
+  <button class="pri">Save settings</button></form>
+ <div class="card stack"><h2>This phone</h2>
+  <p style="margin:0" id="storeinfo">Records are saved only on this phone. No account or internet connection is used.</p>
+  <p style="margin:0" id="lastbk"></p>
+  <div class="row"><button class="pri" id="install" type="button">Install on this phone</button><button type="button" id="sharebk">Share backup</button><button type="button" id="sharecsv">Share records as CSV</button></div>
+  <p class="tip" id="installhelp"></p></div>
+ <div class="card stack"><h2>Backup</h2><p style="margin:0">Download a copy of all records every week and keep it somewhere safe.</p>
+  <div class="row"><button id="backup">Download backup</button><label class="grow">Restore from a backup file<input type="file" id="restore" accept=".json,.txt,application/json,text/plain"></label></div></div>
+ <div class="card stack"><h2>Practice mode</h2><p style="margin:0">Fills the app with made-up figures for training. Nothing in practice mode is saved, and your real records are untouched.</p><div><button id="demo">Start practice mode</button></div></div>
+</section>
+</main>
+</div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})};
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dt(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]||1)}
+function add(s,n){var d=dt(s);d.setDate(d.getDate()+n);return iso(d)}
+function nice(s){var d=dt(s);return DOW[d.getDay()]+" "+d.getDate()+" "+MON[d.getMonth()]+" "+d.getFullYear()}
+function mname(m){return MON[+m.slice(5)-1]+" "+m.slice(0,4)}
+function monday(s){return add(s,-((dt(s).getDay()+6)%7))}
+var today=function(){return iso(new Date())};
+function f(n,d){return n==null||!isFinite(n)?"–":n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})}
+
+/* ---------- storage ---------- */
+var real={days:{},cfg:{factory:"",target:null}},demo=null,db=null,mode="loading",dirty=false,writeQueue=Promise.resolve();
+var KEY="boilerlog.v1";
+function st(){return demo||real}
+var KTDA=300;function tgt(){return st().cfg.target||KTDA}
+function validDate(s){if(!/^\d{4}-\d\d-\d\d$/.test(s))return false;var d=dt(s);return iso(d)===s}
+function validRecord(r){return!!r&&F.every(function(k){return typeof r[k]==="number"&&isFinite(r[k])&&r[k]>=0})&&(r.by==null||typeof r.by==="string")&&(r.rem==null||typeof r.rem==="string")}
+function normalizeState(j){
+ if(!j||typeof j!=="object"||!j.days||typeof j.days!=="object"||Array.isArray(j.days))throw new Error("invalid state");
+ var days={};
+ Object.keys(j.days).forEach(function(k){if(!validDate(k)||!validRecord(j.days[k]))throw new Error("invalid record");var r=j.days[k];days[k]={w:r.w,gl:r.gl,mt:r.mt,by:String(r.by||"").slice(0,60),rem:String(r.rem||"").slice(0,200)}});
+ if(j.cfg!=null&&(typeof j.cfg!=="object"||Array.isArray(j.cfg)))throw new Error("invalid settings");
+ var cfg=j.cfg||{};
+ if(cfg.target!=null&&(typeof cfg.target!=="number"||!isFinite(cfg.target)||cfg.target<=0))throw new Error("invalid settings");
+ if(cfg.factory!=null&&typeof cfg.factory!=="string")throw new Error("invalid settings");
+ return{days:days,cfg:{factory:String(cfg.factory||"").slice(0,80),target:cfg.target||null}};
+}
+function requestResult(request){return new Promise(function(resolve,reject){request.onsuccess=function(){resolve(request.result)};request.onerror=function(){reject(request.error||new Error("storage"))}})}
+function openStorage(){
+ return new Promise(function(resolve,reject){
+  var request=indexedDB.open("boilerlog",1);
+  request.onupgradeneeded=function(){if(!request.result.objectStoreNames.contains("state"))request.result.createObjectStore("state")};
+  request.onsuccess=function(){resolve(request.result)};
+  request.onerror=function(){reject(request.error||new Error("storage"))};
+  request.onblocked=function(){reject(new Error("storage blocked"))};
+ });
+}
+async function idbRead(){
+ var tx=db.transaction("state","readonly");
+ return requestResult(tx.objectStore("state").get("app"));
+}
+function idbWrite(state){
+ return new Promise(function(resolve,reject){
+  var tx=db.transaction("state","readwrite");
+  tx.objectStore("state").put(state,"app");
+  tx.oncomplete=function(){resolve()};
+  tx.onerror=tx.onabort=function(){reject(tx.error||new Error("storage"))};
+ });
+}
+function idbUpdate(change){
+ return new Promise(function(resolve,reject){
+  var tx=db.transaction("state","readwrite"),store=tx.objectStore("state"),failure,next;
+  var request=store.get("app");
+  request.onsuccess=function(){
+   try{
+    var current=request.result?normalizeState(request.result):{days:{},cfg:{factory:"",target:null}};
+    next={days:Object.assign({},current.days),cfg:Object.assign({},current.cfg)};
+    change(next);store.put(next,"app");
+   }catch(e){failure=e;tx.abort()}
+  };
+  tx.oncomplete=function(){resolve(next)};
+  tx.onerror=tx.onabort=function(){reject(failure||tx.error||new Error("storage"))};
+ });
+}
+function writeLocal(state){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){return false}}
+async function initializeStorage(){
+ if(!("indexedDB" in window)){mode="local";var saved=localStorage.getItem(KEY);if(saved)real=normalizeState(JSON.parse(saved));return}
+ try{
+  db=await openStorage();
+ }catch(e){
+  mode="local";var fallback=localStorage.getItem(KEY);if(fallback)real=normalizeState(JSON.parse(fallback));return;
+ }
+ try{
+  var saved=await idbRead();
+  if(saved)real=normalizeState(saved);
+  else{
+   var legacy=localStorage.getItem(KEY);
+   if(legacy){real=normalizeState(JSON.parse(legacy));await idbWrite(real)}
+  }
+  mode="device";
+ }catch(e){
+  db.close();db=null;mode="error";throw e;
+ }
+}
+async function persist(date,rec){
+ if(demo){if(rec)demo.days[date]=rec;else delete demo.days[date];return}
+ return updateState(function(next){if(rec)next.days[date]=rec;else delete next.days[date]});
+}
+async function persistCfg(c){
+ if(demo){demo.cfg=c;return}
+ return updateState(function(next){next.cfg=c});
+}
+function updateState(change){
+ var operation=writeQueue.then(async function(){
+  var next;
+  if(mode==="device")next=await idbUpdate(change);
+  else if(mode==="local"){
+   next={days:Object.assign({},real.days),cfg:Object.assign({},real.cfg)};
+   change(next);if(!writeLocal(next))throw new Error("storage");
+  }else throw new Error("storage unavailable");
+  real=next;
+ });
+ writeQueue=operation.catch(function(){});
+ return operation;
+}
+function failText(){return"Not saved. Phone storage is unavailable or full. Free up space, check your browser settings, and try again."}
+
+/* ---------- maths ---------- */
+function list(a,b){var d=st().days;return Object.keys(d).sort().filter(function(k){return(!a||k>=a)&&(!b||k<=b)}).map(function(k){return Object.assign({date:k},d[k])})}
+function sum(rows){var t={w:0,gl:0,mt:0,n:rows.length};rows.forEach(function(r){t.w+=r.w;t.gl+=r.gl;t.mt+=r.mt});t.eff=t.w>0?t.mt/t.w:null;t.out=t.gl>0?t.mt/t.gl*100:null;return t}
+function tag(eff){var g=tgt();if(!g||eff==null)return"";return eff>=g?'<span class="tag good">&#10003; On target</span>':'<span class="tag low">&#9660; '+f((g-eff)/g*100,1)+'% below target</span>'}
+function stats(t){var x=t.w-t.mt/tgt();return '<div class="stats">'+[[x>0?"Extra firewood vs target m³":"Firewood saved vs target m³",f(Math.abs(x),1)],["kg MT per m³",f(t.eff,1)],["Firewood m³",f(t.w,1)],["Made tea kg",f(t.mt,0)],["Green leaf kg",f(t.gl,0)],["Out-turn %",f(t.out,1)],["Days recorded",t.n]].map(function(x){return'<div class="stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join("")+'</div>'}
+
+/* ---------- charts & tables ---------- */
+function chart(items){ /* items: {label,v,tip} */
+ var g=tgt(),max=Math.max.apply(null,items.map(function(i){return i.v||0}).concat([g||0,1]))*1.12;
+ var W=Math.max(320,Math.min(900,$("tabs").clientWidth||640)),H=220,L=40,B=22,ph=H-B-10,step=(W-L)/Math.max(items.length,1),bw=Math.min(40,step*.68),every=Math.ceil(items.length/(W/64));
+ var y=function(v){return 10+ph-v/max*ph},s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="kg made tea per cubic metre">';
+ [0,.5,1].forEach(function(q){var v=max/1.12*q;s+='<line x1="'+L+'" x2="'+W+'" y1="'+y(v)+'" y2="'+y(v)+'" style="stroke:var(--line)"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+f(v,0)+'</text>'});
+ items.forEach(function(it,i){var x=L+i*step+(step-bw)/2,h=(it.v||0)/max*ph,r=Math.min(4,h,bw/2),b=10+ph;
+  if(h>0)s+='<path style="fill:var(--bar)" d="M'+x+' '+b+'v'+(-(h-r))+'q0 '+(-r)+' '+r+' '+(-r)+'h'+(bw-2*r)+'q'+r+' 0 '+r+' '+r+'v'+(h-r)+'z"/>';
+  if(i%every===0)s+='<text x="'+(x+bw/2)+'" y="'+(H-6)+'" text-anchor="middle">'+esc(it.label)+'</text>';
+  s+='<rect x="'+(L+i*step)+'" y="0" width="'+step+'" height="'+H+'" style="fill:transparent" data-tip="'+esc(it.tip)+'"><title>'+esc(it.tip)+'</title></rect>'});
+ if(g)s+='<line x1="'+L+'" x2="'+W+'" y1="'+y(g)+'" y2="'+y(g)+'" style="stroke:var(--target);stroke-width:2;stroke-dasharray:6 4;pointer-events:none"/>';
+ return s+'</svg><div class="tip">'+(g?"Dashed line: target "+f(g,1)+". ":"")+'<span>Tap a bar for its figure.</span></div>';
+}
+function table(first,rows,attr){
+ return '<div class="scroll"><table><thead><tr><th>'+first+'</th><th>kg MT/m³</th><th>Firewood m³</th><th>Made tea kg</th><th>Green leaf kg</th><th>Out-turn %</th><th>'+(first==="Day"?"Attendant":"Days")+'</th></tr></thead><tbody>'+rows.map(function(r){var t=r.t,g=tgt();
+  return'<tr'+(r.key?' class="click" tabindex="0" '+attr+'="'+r.key+'"':'')+'><td>'+esc(r.name)+'</td><td><b class="'+(g&&t.eff!=null?(t.eff>=g?"good":"low"):"")+'">'+f(t.eff,1)+(g&&t.eff!=null?(t.eff>=g?" &#10003;":" &#9660;"):"")+'</b></td><td>'+f(t.w,1)+'</td><td>'+f(t.mt,0)+'</td><td>'+f(t.gl,0)+'</td><td>'+f(t.out,1)+'</td><td>'+esc(r.last!=null?r.last:t.n)+'</td></tr>'}).join("")+'</tbody></table></div>';
+}
+function dayRow(r){return{key:r.date,name:nice(r.date),t:sum([r]),last:r.by||""}}
+function group(rows,fn){var o={};rows.forEach(function(r){var k=fn(r.date);(o[k]=o[k]||[]).push(r)});return o}
+var empty='<p>No records yet. Enter the first day on the Daily entry tab.</p>';
+
+/* ---------- views ---------- */
+var openWeek=null;
+function renderSide(){
+ var d=$("date").value,ws=monday(d),m=d.slice(0,7);
+ var w=sum(list(ws,add(ws,6))),mo=sum(list(m+"-01",m+"-31"));
+ function box(t,x){return'<h3>'+t+'</h3><div class="row"><span class="reading" style="font-size:2.4rem">'+f(x.eff,1)+'</span><span class="unit">kg/m³</span>'+tag(x.eff)+'</div><div class="tip">'+f(x.mt,0)+' kg tea, '+f(x.w,1)+' m³, '+x.n+' day'+(x.n===1?"":"s")+'</div>'}
+ $("wk").innerHTML=box("Week of "+nice(ws).slice(4),w);$("mo").innerHTML=box(mname(m),mo);
+ var rec=list().slice(-14).reverse();$("recent").innerHTML=rec.length?table("Day",rec.map(dayRow),"data-day"):empty;
+}
+function renderWeek(){
+ var g=group(list(),monday),keys=Object.keys(g).sort().reverse();
+ if(!openWeek||!g[openWeek])openWeek=keys[0];
+ if(!keys.length){$("p-week").innerHTML='<div class="card"><h2>Weekly totals</h2>'+empty+'</div>';return}
+ var days=[];for(var i=0;i<7;i++){var k=add(openWeek,i),r=st().days[k];days.push({k:k,r:r})}
+ $("p-week").innerHTML='<div class="card"><h2>Week of '+nice(openWeek)+'</h2>'+stats(sum(g[openWeek]))+'<p>'+tag(sum(g[openWeek]).eff)+'</p>'+chart(days.map(function(x){var e=x.r?sum([x.r]).eff:null;return{label:DOW[dt(x.k).getDay()],v:e,tip:nice(x.k)+": "+(x.r?f(e,1)+" kg/m³":"no record")}}))+table("Day",g[openWeek].map(dayRow),"data-day")+'</div><div class="card"><h2>All weeks</h2><p class="tip">Weeks run Monday to Sunday. Tap one to see its days.</p>'+table("Week starting",keys.map(function(k){return{key:k,name:nice(k),t:sum(g[k])}}),"data-week")+'</div>';
+}
+function monthItems(g,keys){return keys.map(function(k){var t=sum(g[k]);return{label:MON[+k.slice(5)-1]+" "+k.slice(2,4),v:t.eff,tip:mname(k)+": "+f(t.eff,1)+" kg/m³"}})}
+function renderMonth(){
+ var g=group(list(),function(d){return d.slice(0,7)}),keys=Object.keys(g).sort();
+ $("p-month").innerHTML='<div class="card"><h2>Monthly efficiency</h2>'+(keys.length?chart(monthItems(g,keys.slice(-12)))+'<p class="tip">Tap a month to open its period report.</p>'+table("Month",keys.slice().reverse().map(function(k){return{key:k,name:mname(k),t:sum(g[k])}}),"data-month"):empty)+'</div>';
+}
+function range(){var a=$("from").value,b=$("to").value;if(a>b){var t=a;a=b;b=t}return{a:a,b:b,rows:list(a+"-01",b+"-31")}}
+function renderRange(){
+ var r=range(),t=sum(r.rows),g=group(r.rows,function(d){return d.slice(0,7)}),keys=Object.keys(g).sort();
+ var title=mname(r.a)+(r.a===r.b?"":" to "+mname(r.b));
+ $("xls").disabled=$("copy").disabled=!r.rows.length;
+ if(!r.rows.length){$("report").innerHTML='<div class="card"><h2>'+title+'</h2><p>No records in these months.</p></div>';return}
+ var used=r.rows.filter(function(x){return x.w>0}).sort(function(x,y){return y.mt/y.w-x.mt/x.w}),best=used[0],worst=used[used.length-1];
+ $("report").innerHTML='<div class="card"><h2>'+title+'</h2><div class="reading">'+f(t.eff,1)+'</div><div class="unit">kg made tea per m³, overall</div><p>'+tag(t.eff)+'</p>'+stats(t)+(best?'<p>Best day: <b>'+nice(best.date)+'</b> at '+f(best.mt/best.w,1)+'. Weakest day: <b>'+nice(worst.date)+'</b> at '+f(worst.mt/worst.w,1)+(worst.rem?" ("+esc(worst.rem)+")":"")+'.</p>':"")+'</div><div class="card"><h2>Month by month</h2>'+chart(monthItems(g,keys))+table("Month",keys.map(function(k){return{name:mname(k),t:sum(g[k])}}).concat([{name:"Overall",t:t}]),"")+'</div>';
+}
+var tab="entry",TABS=[["entry","Daily entry"],["week","Weekly"],["month","Monthly"],["range","Period report"],["kpi","KTDA targets"],["set","Settings"]];
+function render(){
+ var c=st().cfg;
+ $("title").textContent=c.factory||"Boiler firewood log";
+ $("sub").textContent=(c.factory?"Boiler firewood log. ":"")+"Made tea per cubic metre of firewood";
+ TABS.forEach(function(t){$("p-"+t[0]).hidden=t[0]!==tab});
+ [].forEach.call($("tabs").children,function(b){b.setAttribute("aria-selected",b.dataset.t===tab)});
+ var b="";
+ if(demo)b='<div class="note"><b>Practice mode.</b> These figures are made up and nothing is saved. <button id="exitdemo">Exit practice mode</button></div>';
+ else if(mode==="loading")b='<div class="note">Loading your records…</div>';
+ else if(mode==="error")b='<div class="note">Phone storage could not be opened. Your records have not been loaded, and saving is disabled. Check browser storage settings and reload.</div>';
+ else if(mode==="local")b='<div class="note">Records are saved only in this browser on this phone. Make a backup from Settings every week.</div>';
+ else if(mode==="device")b='<div class="note">Records are saved on this phone and are available offline. Make a backup from Settings every week.</div>';
+ $("banner").innerHTML=b;
+ $("save").disabled=!demo&&(mode==="loading"||mode==="error");
+ if(tab==="entry")renderSide();else if(tab==="week")renderWeek();else if(tab==="month")renderMonth();else if(tab==="range")renderRange();
+}
+
+/* ---------- entry form ---------- */
+var F=["w","gl","mt"];
+function num(id){var v=$(id).value.trim().replace(/,/g,"");if(v==="")return null;var n=Number(v);return isFinite(n)&&n>=0?n:NaN}
+function live(){
+ var w=num("w"),g=num("gl"),m=num("mt"),e=w>0&&m>=0&&m!==null?m/w:null;
+ $("live").textContent=f(e,1);
+ var h=tag(e);
+ if(g>0&&m>0){var o=m/g*100;h+='<div>Out-turn <b>'+f(o,1)+'%</b></div>';if(o<18||o>27)h+='<div class="low">Out-turn is unusual. Check the leaf and tea weights.</div>'}
+ if(w>0&&m>0)h+='<div class="tip">'+f(w/m*1000,2)+' m³ of firewood per 1,000 kg of tea</div>';
+ $("livex").innerHTML=h;
+}
+var armed=false,formDate=null;
+function disarm(){armed=false;$("del").textContent="Delete day"}
+function loadForm(){
+ var d=$("date").value,r=st().days[d];formDate=d;
+ ["w","gl","mt","rem"].forEach(function(k){$(k).value=r?r[k]:""});
+ var name="";try{name=localStorage.getItem("boilerlog.name")||""}catch(e){}
+ $("by").value=r?r.by:name;
+ $("status").textContent=r?"Saved record for "+nice(d)+". Change a figure and save to correct it.":"No record yet for "+nice(d)+".";
+ $("save").textContent=r?"Update day":"Save day";$("del").hidden=!r;$("msg").textContent="";dirty=false;disarm();live();
+}
+function go(d){
+ if(d>today())d=today();
+ if(dirty&&!demo&&!window.confirm("Discard the unsaved changes for "+nice(formDate)+"?")){$("date").value=formDate;return false}
+ $("date").value=d;openWeek=monday(d);loadForm();render();return true
+}
+function toast(t){var e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){e.hidden=true},2600)}
+$("form").addEventListener("input",function(e){if(["sl","sh","sw","date"].indexOf(e.target.id)<0){dirty=true;disarm();live()}var v=num("sl")*num("sh")*num("sw");$("vol").textContent=f(v||0,2)+" m³"});
+$("addvol").onclick=function(){var v=num("sl")*num("sh")*num("sw");if(!(v>0))return toast("Enter length, height and log length first");$("w").value=Math.round(((num("w")||0)+v)*100)/100;["sl","sh","sw"].forEach(function(i){$(i).value=""});$("vol").textContent="0.00 m³";dirty=true;live()};
+$("date").onchange=function(){go($("date").value||today())};
+$("prev").onclick=function(){go(add($("date").value,-1))};$("next").onclick=function(){go(add($("date").value,1))};$("today").onclick=function(){go(today())};
+$("form").onsubmit=async function(e){
+ e.preventDefault();var d=$("date").value,v={},err="";
+ F.forEach(function(k){v[k]=num(k)});
+ if(F.some(function(k){return v[k]===null}))err="Fill in firewood, green leaf and made tea. Enter 0 if there was none.";
+ else if(F.some(function(k){return isNaN(v[k])}))err="Use positive numbers only, for example 42.5";
+ else if(v.gl>0&&v.mt>v.gl)err="Made tea is higher than green leaf. Check both weights.";
+ else if(v.mt>0&&v.w===0)err="Enter the firewood used to make this tea.";
+ $("msg").className="low";$("msg").textContent=err;if(err)return;
+ v.by=$("by").value.trim().slice(0,60);v.rem=$("rem").value.trim().slice(0,200);
+ $("save").disabled=true;
+ try{await persist(d,v);try{localStorage.setItem("boilerlog.name",v.by)}catch(x){}loadForm();toast("Saved "+nice(d))}
+ catch(x){$("msg").textContent=failText(x)}
+ $("save").disabled=false;render();
+};
+$("del").onclick=async function(){
+ if(!armed){armed=true;$("del").textContent="Tap again to delete";return}
+ var d=$("date").value;try{await persist(d,null);loadForm();toast("Deleted "+nice(d))}catch(x){$("msg").className="low";$("msg").textContent=failText(x)}render();
+};
+
+/* ---------- navigation ---------- */
+TABS.forEach(function(t){var b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.dataset.t=t[0];b.textContent=t[1];b.onclick=function(){tab=t[0];if(tab==="set")fillSettings();render()};$("tabs").appendChild(b)});
+function activate(e){
+ var tip=e.target.closest("[data-tip]");if(tip){var box=tip.closest("svg").nextElementSibling.querySelector("span");box.textContent=tip.getAttribute("data-tip");return}
+ var d=e.target.closest("[data-day]"),w=e.target.closest("[data-week]"),m=e.target.closest("[data-month]");
+ if(d){tab="entry";go(d.dataset.day);window.scrollTo(0,0)}
+ else if(w){openWeek=w.dataset.week;render();window.scrollTo(0,0)}
+ else if(m){$("from").value=$("to").value=m.dataset.month;tab="range";render();window.scrollTo(0,0)}
+ else if(e.target.id==="exitdemo"){demo=null;loadForm();fillSettings();setRange("y");render()}
+}
+document.querySelector("main").addEventListener("click",activate);$("banner").addEventListener("click",activate);
+document.querySelector("main").addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.matches("tr.click"))activate(e)});
+function setRange(p){
+ var now=today().slice(0,7),a=now,all=list();
+ if(p==="3"){var d=dt(now+"-01");d.setMonth(d.getMonth()-2);a=iso(d).slice(0,7)}
+ if(p==="y")a=now.slice(0,4)+"-01";
+ if(p==="all"&&all.length)a=all[0].date.slice(0,7);
+ $("from").value=a;$("to").value=now;
+}
+$("presets").onclick=function(e){var p=e.target.dataset.p;if(p){setRange(p);render()}};
+$("from").onchange=$("to").onchange=function(){if(!$("from").value||!$("to").value)setRange("y");render()};
+
+/* ---------- settings, backup, practice ---------- */
+function fillSettings(){$("factory").value=st().cfg.factory||"";$("target").value=st().cfg.target||""}
+$("setf").onsubmit=async function(e){e.preventDefault();var g=num("target");if(Number.isNaN(g))return toast("Target must be a number");
+ try{await persistCfg({factory:$("factory").value.trim().slice(0,80),target:g||null});toast("Settings saved")}catch(x){toast(failText(x))}render()};
+async function save(name,blob){
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000);toast("Downloaded "+name);return true;
+}
+$("backup").onclick=async function(){if(await save("boiler-backup-"+today()+".json",new Blob([backupText()],{type:"application/json"})))marked()};
+$("restore").onchange=async function(){
+ var file=this.files[0];this.value="";if(!file)return;
+ if(demo)return toast("Exit practice mode first");
+ if(mode!=="device"&&mode!=="local")return toast("Records are not loaded yet");
+ try{
+  var j=JSON.parse(await file.text());
+  if(j.app!=="boilerlog")throw new Error("invalid backup");
+  var restored=normalizeState(j),count=Object.keys(restored.days).length;
+  if(!window.confirm("Merge "+count+" day(s) from this backup into this phone? Matching dates and settings will be replaced. Any unsaved entry will be discarded."))return;
+  await updateState(function(next){Object.assign(next.days,restored.days);next.cfg=restored.cfg});
+  loadForm();fillSettings();render();toast("Restored "+count+" days");
+ }catch(e){toast(e&&e.message==="invalid backup"?"That file is not a valid Boiler log backup.":"Restore failed. Existing phone records were left unchanged.")}
+};
+$("demo").onclick=function(){
+ if(dirty&&!window.confirm("Discard the unsaved entry and start practice mode?"))return;
+ demo={days:{},cfg:{factory:"Example Tea Factory",target:null}};
+ var s=7,rnd=function(){s=s*16807%2147483647;return s/2147483647};
+ for(var i=100;i>=0;i--){var d=add(today(),-i);if(dt(d).getDay()===0)continue;var gl=Math.round(42000+rnd()*16000),mt=Math.round(gl*(.213+rnd()*.016)),eff=265+rnd()*60;demo.days[d]={w:Math.round(mt/eff*10)/10,gl:gl,mt:mt,by:"Example",rem:""}}
+ tab="entry";setRange("3");go(today());window.scrollTo(0,0);
+};
+
+/* ---------- Excel (.xlsx written directly, no library) ---------- */
+var CRC=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;CRC[n]=c>>>0}
+function crc(b){var c=-1;for(var i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0}
+function zip(files){
+ var enc=new TextEncoder(),parts=[],cen=[],off=0;
+ function head(a){var b=[];a.forEach(function(x){for(var i=0;i<x[1];i++)b.push((x[0]>>>(8*i))&255)});return new Uint8Array(b)}
+ files.forEach(function(fl){var name=enc.encode(fl[0]),data=enc.encode(fl[1]),cr=crc(data),len=data.length;
+  var h=head([[0x04034b50,4],[20,2],[0,2],[0,2],[0,2],[0x21,2],[cr,4],[len,4],[len,4],[name.length,2],[0,2]]);parts.push(h,name,data);
+  cen.push(head([[0x02014b50,4],[20,2],[20,2],[0,2],[0,2],[0,2],[0x21,2],[cr,4],[len,4],[len,4],[name.length,2],[0,2],[0,2],[0,2],[0,2],[0,4],[off,4]]),name);
+  off+=h.length+name.length+len});
+ var size=cen.reduce(function(a,b){return a+b.length},0);
+ return new Blob(parts.concat(cen,[head([[0x06054b50,4],[0,2],[0,2],[files.length,2],[files.length,2],[size,4],[off,4],[0,2]])]),{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function serial(s){var p=s.split("-");return(Date.UTC(+p[0],+p[1]-1,+p[2])-Date.UTC(1899,11,30))/864e5}
+/* cell: string | number | {v,f,s}; styles 1 header, 2 date, 3 one decimal, 4 whole */
+function sheet(rows,widths){
+ var x=function(s){return String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,"").replace(/[&<>"]/g,function(c){return "&#"+c.charCodeAt(0)+";"})};
+ return'<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols>'+widths.map(function(w,i){return'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'}).join("")+'</cols><sheetData>'+rows.map(function(r,i){return'<row r="'+(i+1)+'">'+r.map(function(c,j){var ref=String.fromCharCode(65+j)+(i+1);
+  if(c==null)return"";if(typeof c==="string")return'<c r="'+ref+'" t="inlineStr"'+(i===0?' s="1"':'')+'><is><t>'+x(c)+'</t></is></c>';
+  if(typeof c==="number")c={v:c};
+  return'<c r="'+ref+'" s="'+(c.s||0)+'">'+(c.f?'<f>'+x(c.f)+'</f>':'')+(c.v!=null&&isFinite(c.v)?'<v>'+c.v+'</v>':'')+'</c>'}).join("")+'</row>'}).join("")+'</sheetData></worksheet>';
+}
+function workbook(r){
+ var rows=r.rows,last=rows.length+1;
+ var col=function(c){return"Daily!$"+c+"$2:$"+c+"$"+last};
+ var eff=function(a,b,v){return{f:'IF('+b+'>0,'+a+'/'+b+',"")',v:v,s:3}};
+ var daily=[["Date","Firewood m3","Green leaf kg","Made tea kg","kg MT per m3","Out-turn %","Attendant","Remarks"]].concat(rows.map(function(x,i){var n=i+2;return[{v:serial(x.date),s:2},{v:x.w,s:3},{v:x.gl,s:4},{v:x.mt,s:4},eff("D"+n,"B"+n,x.w?x.mt/x.w:null),{f:'IF(C'+n+'>0,D'+n+'/C'+n+'*100,"")',v:x.gl?x.mt/x.gl*100:null,s:3},x.by||"",x.rem||""]}));
+ function period(label,fn,end,showDate){
+  var g=group(rows,fn),keys=Object.keys(g).sort();
+  var out=[[label,label==="Week starting"?"Week ending":"Last day","Firewood m3","Green leaf kg","Made tea kg","kg MT per m3","Out-turn %","Days"]];
+  keys.forEach(function(k,i){var n=i+2,t=sum(g[k]),a=showDate(k),b=end(k);
+   var S=function(c){return'SUMIFS('+col(c)+','+col("A")+',">="&A'+n+','+col("A")+',"<="&B'+n+')'};
+   out.push([{v:serial(a),s:2},{v:serial(b),s:2},{f:S("B"),v:t.w,s:3},{f:S("C"),v:t.gl,s:4},{f:S("D"),v:t.mt,s:4},eff("E"+n,"C"+n,t.eff),{f:'IF(D'+n+'>0,E'+n+'/D'+n+'*100,"")',v:t.out,s:3},{f:'COUNTIFS('+col("A")+',">="&A'+n+','+col("A")+',"<="&B'+n+')',v:t.n}])});
+  return out;
+ }
+ var weekly=period("Week starting",monday,function(k){return add(k,6)},function(k){return k});
+ var monthly=period("Month starting",function(d){return d.slice(0,7)},function(k){var d=dt(k+"-01");d.setMonth(d.getMonth()+1);d.setDate(0);return iso(d)},function(k){return k+"-01"});
+ var t=sum(rows),S=function(c){return'SUM('+col(c)+')'},g=tgt();
+ var summary=[[(st().cfg.factory||"Tea factory")+" firewood efficiency"+(demo?" (PRACTICE DATA)":"")],["Period",mname(r.a)+" to "+mname(r.b)],["Firewood m3",{f:S("B"),v:t.w,s:3}],["Green leaf kg",{f:S("C"),v:t.gl,s:4}],["Made tea kg",{f:S("D"),v:t.mt,s:4}],["Overall kg MT per m3",eff("B5","B3",t.eff)],["Out-turn %",{f:'IF(B4>0,B5/B4*100,"")',v:t.out,s:3}],["Days recorded",{f:'COUNT('+col("A")+')',v:t.n}]];
+ if(g)summary.push(["Target kg MT per m3",{v:g,s:3}]);
+ var names=["Summary","Daily","Weekly","Monthly"],sheets=[sheet(summary,[34,20]),sheet(daily,[14,14,15,14,14,12,18,40]),sheet(weekly,[15,14,14,15,14,14,12,8]),sheet(monthly,[15,14,14,15,14,14,12,8])];
+ var NS="http://schemas.openxmlformats.org/",D='<?xml version="1.0" encoding="UTF-8"?>',CT="application/vnd.openxmlformats-officedocument.spreadsheetml.";
+ var files=[["[Content_Types].xml",D+'<Types xmlns="'+NS+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="'+CT+'sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="'+CT+'styles+xml"/>'+names.map(function(_,i){return'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="'+CT+'worksheet+xml"/>'}).join("")+'</Types>'],
+ ["_rels/.rels",D+'<Relationships xmlns="'+NS+'package/2006/relationships"><Relationship Id="rId1" Type="'+NS+'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+ ["xl/workbook.xml",D+'<workbook xmlns="'+NS+'spreadsheetml/2006/main" xmlns:r="'+NS+'officeDocument/2006/relationships"><sheets>'+names.map(function(n,i){return'<sheet name="'+n+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'}).join("")+'</sheets><calcPr fullCalcOnLoad="1"/></workbook>'],
+ ["xl/_rels/workbook.xml.rels",D+'<Relationships xmlns="'+NS+'package/2006/relationships">'+names.map(function(_,i){return'<Relationship Id="rId'+(i+1)+'" Type="'+NS+'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'}).join("")+'<Relationship Id="rId9" Type="'+NS+'officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+ ["xl/styles.xml",D+'<styleSheet xmlns="'+NS+'spreadsheetml/2006/main"><numFmts count="3"><numFmt numFmtId="164" formatCode="dd-mmm-yyyy"/><numFmt numFmtId="165" formatCode="#,##0.0"/><numFmt numFmtId="166" formatCode="#,##0"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF123524"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="165" applyNumberFormat="1"/><xf numFmtId="166" applyNumberFormat="1"/></cellXfs></styleSheet>']]
+ .concat(sheets.map(function(s,i){return["xl/worksheets/sheet"+(i+1)+".xml",s]}));
+ return zip(files);
+}
+$("xls").onclick=function(){var r=range();if(r.rows.length)save("firewood-"+r.a+"-to-"+r.b+".xlsx",workbook(r))};
+$("copy").onclick=function(){var r=range(),t=sum(r.rows),s=(st().cfg.factory||"Boiler")+" "+mname(r.a)+" to "+mname(r.b)+(demo?" (practice data)":"")+": "+f(t.eff,1)+" kg MT/m3. Made tea "+f(t.mt,0)+" kg, firewood "+f(t.w,1)+" m3, green leaf "+f(t.gl,0)+" kg, out-turn "+f(t.out,1)+"%, "+t.n+" days.";
+ var fb=function(){var a=document.createElement("textarea");a.value=s;a.readOnly=true;$("report").prepend(a);a.select();toast("Select and copy the text shown")};
+ try{navigator.clipboard.writeText(s).then(function(){toast("Summary copied")},fb)}catch(e){fb()}};
+
+/* ---------- phone app ---------- */
+function backupText(){return JSON.stringify({app:"boilerlog",days:real.days,cfg:real.cfg})}
+function marked(){try{localStorage.setItem("boilerlog.backup",today())}catch(e){}phone()}
+function phone(){var d="";try{d=localStorage.getItem("boilerlog.backup")||""}catch(e){}$("lastbk").textContent=d?"Last backup: "+nice(d)+".":"No backup made yet."}
+async function share(name,text,type){
+ var file=new File([text],name,{type:type});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return true}catch(e){if(e.name==="AbortError")return false}}
+ await save(name,file);return true;
+}
+$("sharebk").onclick=async function(){if(await share("boiler-backup-"+today()+".txt",backupText(),"text/plain"))marked()};
+$("sharecsv").onclick=function(){
+ var q=function(v){v=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+ var rows=[["Date","Firewood m3","Green leaf kg","Made tea kg","kg MT per m3","Attendant","Remarks"].join(",")].concat(Object.keys(real.days).sort().map(function(k){var r=real.days[k];return[k,r.w,r.gl,r.mt,r.w>0?(r.mt/r.w).toFixed(1):"",q(r.by),q(r.rem)].join(",")}));
+ if(rows.length<2)return toast("No records to share yet");
+ share("firewood-records-"+today()+".csv",rows.join("\r\n"),"text/csv");
+};
+var prompt_=null,installed=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();prompt_=e});
+if(installed){$("install").hidden=true;$("installhelp").textContent="The app is installed."}
+$("install").onclick=function(){
+ if(prompt_){prompt_.prompt();prompt_=null;return}
+ $("installhelp").textContent=/iphone|ipad/i.test(navigator.userAgent)?"On iPhone: open this page in Safari, tap Share, then Add to Home Screen.":"In Chrome, open the three-dot menu and tap Install app or Add to Home screen.";
+};
+window.addEventListener("appinstalled",function(){$("install").hidden=true;$("installhelp").textContent="The app is installed."});
+if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(function(){$("installhelp").textContent="Offline app caching could not be enabled. Keep the app online and reload, and check browser storage settings."});
+phone();
+
+/* ---------- start ---------- */
+function ready(){loadForm();fillSettings();setRange("y");render()}
+$("date").value=today();$("date").max=today();
+window.addEventListener("beforeunload",function(e){if(dirty&&!demo){e.preventDefault();e.returnValue=""}});
+(async function(){
+ try{
+  await initializeStorage();
+  $("storeinfo").textContent=mode==="device"?"Records are stored in this phone's IndexedDB. No account or internet connection is used.":"Records are stored only in this browser on this phone. No account or internet connection is used.";
+  if(mode==="device"&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(function(ok){$("storeinfo").textContent=ok?"Records are stored in this phone's IndexedDB. Persistent storage is enabled; back up weekly as a precaution.":"Records are stored in this phone's IndexedDB. Back up weekly as a precaution."}).catch(function(){$("storeinfo").textContent="Records are stored in this phone's IndexedDB, but storage persistence could not be confirmed. Back up weekly as a precaution."});
+  ready();
+ }catch(e){
+  mode="error";$("storeinfo").textContent="Phone storage could not be opened. Check browser storage settings and reload.";
+  render();
+ }
+})();
+})();
+</script>
+
+</body></html>
