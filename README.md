@@ -17,6 +17,8 @@ Serve this directory over HTTPS, or use `http://localhost` for local development
 
 There is no build step or external runtime dependency.
 
+GitHub Pages deploys the app files from `main` on each push using `.github/workflows/pages.yml`. In the repository's Pages settings, select **GitHub Actions** as the deployment source.
+
 ## Backups and exports
 
 Use **Settings → Backup → Download backup** to save a JSON copy, or share it to another safe location. The period report can also export an Excel workbook or share records as CSV. Keep backups private because they contain operational records and attendant names.
